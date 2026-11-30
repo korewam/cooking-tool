@@ -1,10 +1,10 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>料理数最大化</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>料理数最大化ツール</title><style>
 *{box-sizing:border-box}body{font:15px system-ui,sans-serif;color:#222;background:#fff;margin:0}main{max-width:640px;margin:auto;padding:16px}h1{font-size:21px;margin:0 0 16px}h2{font-size:16px;margin:0 0 8px}section{margin:16px 0}.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}label{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px}input{width:76px;min-width:0;padding:6px;border:1px solid #aaa;border-radius:4px;font-size:16px;text-align:right}button{padding:8px 14px;border:1px solid #333;border-radius:4px;background:#222;color:white;font-size:14px;cursor:pointer;margin:10px 6px 0 0}button.secondary{background:white;color:#222;border-color:#aaa}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;border-bottom:1px solid #ddd;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}.total{font-size:24px;font-weight:bold}small{color:#666;font-size:12px}p{margin:8px 0}#error:empty{display:none}@media(max-width:350px){.inputs{grid-template-columns:1fr}}
-</style></head><body><main><h1>料理数最大化</h1><section><h2>材料の初期在庫</h2><form id="form"><div class="inputs" id="inputs"></div><hr style="border:0;border-top:1px solid #e5eae6;margin:12px 0"><label style="max-width:240px">追加食材数（最大50個）<input id="budget" type="number" min="0" max="50" step="1" required value="0"></label><button type="submit">計算</button><button type="button" class="secondary" id="reset">リセット</button></form><p id="error" role="alert"></p></section><div id="result" aria-live="polite"></div><small>最大料理数が同じ場合は、追加食材数が最も少ない解を表示します。入力上限は各材料10,000個、追加食材50個です。</small></main><script>
+</style></head><body><main><h1>料理数最大化ツール</h1><section><h2>材料の初期在庫</h2><form id="form"><div class="inputs" id="inputs"></div><hr style="border:0;border-top:1px solid #e5eae6;margin:12px 0"><label style="max-width:240px">追加食材数（最大50個）<input id="budget" type="number" min="0" max="50" step="1" required value="0"></label><button type="submit">計算</button><button type="button" class="secondary" id="reset">リセット</button></form><p id="error" role="alert"></p></section><div id="result" aria-live="polite"></div><small>最大料理数が同じ場合は、追加食材数が最も少ない解を表示します。入力上限は各材料10,000個、追加食材50個です。</small></main><script>
 const items=['ターキー','バター','秘伝調味料','トウモロコシ','卵','小麦粉','カボチャ','ミルク','さやいんげん','水','じゃがいも','クランベリー'];
 const initial=Array(12).fill(0);
 const names=['ローストターキー','とうもろこしパン','カボチャパイ','さやいんげんの焼き物','マッシュポテト','クランベリージャム'];
-const R=[[2,0,0,0,0,0],[1,0,0,1,0,0],[1,0,0,0,0,1],[0,2,0,0,0,0],[0,1,0,0,0,0],[0,1,1,0,1,0],[0,0,2,0,0,0],[0,0,1,0,1,0],[0,0,0,2,0,0],[0,0,0,1,0,1],[0,0,0,0,2,0],[0,0,0,0,0,2]];
+const R=[[2,0,0,0,0,0],[1,0,0,1,0,0],[1,0,0,0,0,1],[0,2,0,0,0,0],[0,1,0,0,1,0],[0,1,1,0,0,0],[0,0,2,0,0,0],[0,0,1,0,1,0],[0,0,0,2,0,0],[0,0,0,1,0,1],[0,0,0,0,2,0],[0,0,0,0,0,2]];
 function solve(stock,B){
  const d=(i,v)=>Math.max(0,v-stock[i]);
  // 材料を共有しない2グループ。各合計に必要な最小追加食材数を求める。
@@ -27,7 +27,7 @@ function solve(stock,B){
   return {at,maxFor};
  }
  const A=group([0,3,5],(a,b,c)=>d(0,2*a)+d(1,a+b)+d(2,a+c)+d(8,2*b)+d(9,b+c)+d(11,2*c));
- const C=group([1,2,4],(a,b,c)=>d(3,2*a)+d(4,a)+d(5,a+b+c)+d(6,2*b)+d(7,b+c)+d(10,2*c));
+ const C=group([1,2,4],(a,b,c)=>d(3,2*a)+d(4,a+c)+d(5,a+b)+d(6,2*b)+d(7,b+c)+d(10,2*c));
  let best={total:-1,cost:Infinity,x:[]};
  const start=A.maxFor(0),end=A.maxFor(B);
  for(let t=start;t<=end;t++){
